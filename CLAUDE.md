@@ -42,4 +42,5 @@
 - 待辦：M2a 補完其餘下載 → M2b → M2c／M3（品管判讀可同時進行）→ M1b → M4 → tag `pre-test-lock` → M5。
 - 2026-12-01 Drive 實況：受試者資料夾 244、下載轉檔完成 42、萃取完成 3（試跑）；先前「0／0」為示範模式下讀錯路徑。
 - 2026-12-01 M3 改為 2 人平行（fork、SimpleITK 每程序 1 執行緒、PLATFORM threader）、`progress.txt` 進度檔、失敗者寫 `m3_errors.csv` 不中斷、結束時主程序重算一人比對；`features.json` 加 `sitk_threads` 標記，試跑 3 人會以新設定重算。M4 加檢查：品管通過者缺特徵或 meta 即停止。
+- 2026-12-01 M2a：237 完成、7 人壓縮檔無 HBT（ID 70、71、317、351、358、415、416；亞區模組未執行，非檔名不同）。B15＝選項 1：保留建模，只在摺內 ICC 排除；M2a 以 `no_hbt` 標記、M2b 只判 aseg、M3 hbt 版本為空、M4 ICC 用有 HBT 者並記 `n_icc_subjects`。
 - 2026-11-27 M0 改為三格（依 W03 原則）：M0-1 clone repo 並安裝 `requirements-colab.txt`（`REPO_REF` 期末改定版 tag）；M0-2 從 `config/analysis.yaml` 讀入全部事先寫定參數並與寫定值核對；M0-3 掛載 Drive（自動重試）、寫入測試、`versions.json`（含 repo commit）。PyRadiomics 參數改讀 `config/params.yaml`。
