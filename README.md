@@ -70,10 +70,11 @@ results/     特徵矩陣、模型結果、圖表（執行後產生）
 
 - OpenNeuro 資料集編號與版本：`ds005602` v1.0.0（2024-10-28，doi:10.18112/openneuro.ds005602.v1.0.0），只含原始 T1w 與 FLAIR。
 - 臨床資料表：figshare tables_metadata 的 `Metadata_Release_Anon.csv`（放在 Drive 的 `metadata/`，不進 repo）。原始表有一列完全重複（ID 209），程式去除後為 442 人；原始檔不修改。
-- FreeSurfer：figshare freesurfer_zip，每人一個 `<ID>.tar.gz`，下載連結格式 `https://ndownloader.figshare.com/files/<file_id>?private_link=b13b8bb41390d3f7a088`（2026-11-27 實測：`figshare.com/ndownloader/...` 對程式下載回傳驗證頁，須用 `ndownloader.figshare.com` 網域）；只取出 `mri/aseg.mgz`、`mri/orig.mgz`、`stats/aseg.stats`。
+- FreeSurfer：figshare freesurfer_zip，每人一個 `<ID>.tar.gz`，下載連結格式 `https://ndownloader.figshare.com/files/<file_id>?private_link=b13b8bb41390d3f7a088`（2026-11-27 實測：`figshare.com/ndownloader/...` 對程式下載回傳驗證頁，須用 `ndownloader.figshare.com` 網域）；只取出 `mri/aseg.mgz`、`mri/orig.mgz`、`stats/aseg.stats` 與左右 `hippoAmygLabels.HBT.FSvoxelSpace.mgz`（B11）。
 - FreeSurfer 分割、臨床與人口學資料表、切除遮罩由 IDEAS 團隊放在 figshare，連結見 OpenNeuro 的 README 與 cnnp-lab.com/ideas-data；實際使用的檔案與下載日期於第一次下載後填入。
 
 - 隨機種子 2026；分析設定只寫在 `config/analysis.yaml`（PyRadiomics 參數只寫在 `config/params.yaml`），建模開始後不再擴充。
+- M3 運算設定：同時處理 2 位受試者（Colab 免費版 2 核心），SimpleITK 每程序固定 1 條執行緒。ITK 隨機取樣配準（FLAIR→T1）的結果會隨執行緒數略有差異，固定後結果與同時處理人數無關；M3 結束時會挑一位在主程序重算並比對存檔結果。進度寫在 Drive 的 `ideas_radiomics/progress.txt`。
 - `requirements-colab.txt`：notebook 實際安裝的套件；`requirements.txt`：完整環境（Colab 內建套件只核對、不強制改版，差異寫入 `versions.json`）。
 
 ## 進度
