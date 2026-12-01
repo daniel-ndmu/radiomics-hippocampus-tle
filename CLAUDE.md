@@ -38,5 +38,6 @@
 ## 下一步
 - 2026-11-27 HBT 試跑通過（標籤 226／231／232 存在；aseg vs HBT Dice 0.78–0.84；M3 四個版本萃取成功、每人約 1.5–2.3 分鐘）。正式跑全部 244 人進行中（`PILOT_N = None`）。
 - 品管判讀（收／退）→ M1b 切分 → 填入排除流程人數並凍結。
-- 待補：產生 `meta.csv` 的程式（`_batch` 協定分群規則須在建模前寫定，另列補充說明）。
+- 2026-12-01 B12 ComBat 批次＝T1 掃描儀型號 3 群；B13 FLAIR 只用一階特徵（多數 FLAIR 為 3–5 mm 2D 厚切），特徵 200 → 125；B14 年齡＝掃描時級距下限。M3b 產生 `meta.csv` 已寫入。
+- 待辦：Drive 狀態回報顯示下載 0／萃取 0，須確認 ROOT 與帳號；完成萃取與品管後 M1b → M4 → tag `pre-test-lock` → M5。
 - 2026-11-27 M0 改為三格（依 W03 原則）：M0-1 clone repo 並安裝 `requirements-colab.txt`（`REPO_REF` 期末改定版 tag）；M0-2 從 `config/analysis.yaml` 讀入全部事先寫定參數並與寫定值核對；M0-3 掛載 Drive（自動重試）、寫入測試、`versions.json`（含 repo commit）。PyRadiomics 參數改讀 `config/params.yaml`。

@@ -6,7 +6,7 @@ inclusion:
   age: all_age_bands       # [B8, 2026-11-27] include all patients (minimum age at surgery 16); not restricted to >= 18; stated as a limitation
   op_type: "T Lx"          # [B9, 2026-11-27] temporal lobe resection only (metadata Op_Type)
   pathology: [HS, OTHER]   # [B9, 2026-11-27] exclude lesional / mixed pathologies: DNT, CAV, GL, FCD, DUAL, TREBLE, TBC
-  require_flair: true      # [B10, 2026-11-27] patients without 3D FLAIR are excluded (no imputation)
+  require_flair: true      # [B10, 2026-11-27] patients without a FLAIR file are excluded (no imputation); note: most FLAIR are 2D thick-slice, see B13
   drop_exact_duplicate_rows: true   # metadata file has one fully duplicated row (ID 209); source file is left unchanged
   fs_qc_before_split: true # FreeSurfer hippocampal segmentation QC (accept / reject) is completed before the split
 split:
@@ -22,6 +22,16 @@ stability:
   icc_level: asymmetry_index   # [B4, 2026-11-25] ICC computed on the L/R asymmetry index, not on single-side features
   corr_max: 0.90           # Spearman redundancy filter, in folds
   redundancy_reference: vol_ai # [B1, 2026-11-25] vol_ai is treated as already kept; radiomics features with |rho| > corr_max vs vol_ai are removed
+harmonization:
+  batch_variable: t1_scanner_model   # [B12, 2026-12-01] ComBat batch = scanner model from T1 BIDS JSON (ManufacturersModelName)
+  batch_levels: ["SIGNA HDx", "SIGNA EXCITE", "DISCOVERY MR750"]   # cohort counts 122 / 63 / 59 (from JSON only)
+features:
+  t1_classes: [shape, firstorder, glcm, glrlm, glszm, gldm, ngtdm]   # 107 asymmetry features
+  flair_classes: [firstorder]       # [B13, 2026-12-01] FLAIR first-order only (18); FLAIR texture dropped: 185/244 FLAIR are 2D 3-5 mm slices
+  n_expected: 125
+covariates:
+  age: Binned_Age_at_Scan_lower_bound   # [B14, 2026-12-01] ordinal, age band at the pre-operative MRI
+  sex: male_1_female_0
 model:
   k_max_features: 5        # training events 59 / 10, rounded down
   lasso_C_grid: {start_exp: -3, stop_exp: 1, num: 30}

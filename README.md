@@ -38,7 +38,9 @@ results/     特徵矩陣、模型結果、圖表（執行後產生）
 
 ## 真實資料的下載與存放
 
-- 執行順序：M1a 世代篩選 → M2a 逐人下載 → M2b 對齊檢查與分割品管 → M1b 品管後切分 → M3 萃取 → M4 → M5。
+- 執行順序：M1a 世代篩選 → M2a 逐人下載 → M2b 對齊檢查與分割品管 → M1b 品管後切分 → M3 萃取 → M3b 產生 `meta.csv` → M4 → M5。
+- `meta.csv`：`_batch`＝T1 掃描儀型號三群（B12）、`_age`＝掃描時年齡級距下限（B14）、`_sex`、`vol_ai`、`hs`、`ilae1`、`flair_thickness_mm`。
+- 影像組學特徵：T1 全部 107 個＋FLAIR 一階 18 個＝125 個（B13；多數 FLAIR 為 3–5 mm 厚切，不用 FLAIR 紋理）。
 - `config/figshare_freesurfer_files.csv`：figshare freesurfer_zip 的 542 個檔案清單（file_id、檔名、大小、MD5），2026-11-27 取得；下載時逐檔核對 MD5。
 - Drive 上每位受試者一個資料夾 `subjects/sub-<ID>/`：`T1w.nii.gz`、`FLAIR.nii.gz`、JSON、`aseg.nii.gz`、`orig.nii.gz`、`aseg.stats`、`hbt_lh.nii.gz`、`hbt_rh.nii.gz`、`flair_to_t1.tfm`、`features.json`。影像只存在 Drive，不進 repo。
 - 品管：M2b 產生 `qc/qc_page_*.png`（不顯示側別與病理）與 `qc/qc_decisions_template.csv`；判讀結果存為 `qc_decisions.csv`（收／退）。
