@@ -50,3 +50,6 @@ evaluation:
 secondary_outcomes:
   seizure_free_definition: ilae_class_1   # [B16, 2026-12-02] seizure-free = ILAE class 1 at year 1; ILAE 2-5 = not seizure-free; missing kept missing
   hs_analysis: descriptive                # training minority class (non-HS) 31 < 50: descriptive only (proposal rule)
+exploratory_subgroups:   # [B17, 2026-12-02] written before opening the test set, after model A training CV AUC 0.968 (ceiling)
+  volume_ambiguous: abs_vol_ai_below_training_median   # cut-off from the training set only; report AUC A, AUC C, dAUC and bootstrap 95% CI; no hypothesis test
+  non_hs: descriptive_only
