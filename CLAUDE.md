@@ -44,4 +44,6 @@
 - 2026-12-01 M3 改為 2 人平行（fork、SimpleITK 每程序 1 執行緒、PLATFORM threader）、`progress.txt` 進度檔、失敗者寫 `m3_errors.csv` 不中斷、結束時主程序重算一人比對；`features.json` 加 `sitk_threads` 標記，試跑 3 人會以新設定重算。M4 加檢查：品管通過者缺特徵或 meta 即停止。
 - 2026-12-01 M2a：237 完成、7 人壓縮檔無 HBT（ID 70、71、317、351、358、415、416；亞區模組未執行，非檔名不同）。B15＝選項 1：保留建模，只在摺內 ICC 排除；M2a 以 `no_hbt` 標記、M2b 只判 aseg、M3 hbt 版本為空、M4 ICC 用有 HBT 者並記 `n_icc_subjects`。
 - 2026-12-02 M2b 結果：align_r 0.972–1.000（無對齊旗標）；aseg–HBT Dice 中位數 L 0.789／R 0.799；Dice < 0.7 者 9 人（sub-12、222、229、353、366、368、394、438、454）待品管優先檢視。M2b 改為可續跑（已有完整 volumes_alignment.csv 即讀取、已存在的縮圖頁略過）並每 20 人印進度。
+- 2026-12-02 M3 完成：244 人、錯誤 0、3.2 小時；平行與循序一致性檢查差 0。擾動強度中位數：侵蝕體積 −62%（Dice 0.54–0.56）、膨脹 +81–84%（Dice 0.71）、HBT −24%（Dice 0.77–0.78）。FLAIR 配準中位數旋轉 0.45°、平移 1.58 mm；最大 2.41°、4.29 mm（待目視確認離群者）。
+- 2026-12-02 文字修訂：notebook、README、docs/計畫書補充說明之中文改為書面語體（依使用者課程寫作規則：之／為／係／均／僅、不用口語、日期 2026/11/25、稱「學期專題」）。判斷用字串（「錯誤：」「已完成，略過」「無 HBT」「收」「退」「存疑」）與 M5 結果表欄名不改。程式結構逐格 AST 比對相同、示範結果檔相同。之後新增文字沿用此語體。
 - 2026-11-27 M0 改為三格（依 W03 原則）：M0-1 clone repo 並安裝 `requirements-colab.txt`（`REPO_REF` 期末改定版 tag）；M0-2 從 `config/analysis.yaml` 讀入全部事先寫定參數並與寫定值核對；M0-3 掛載 Drive（自動重試）、寫入測試、`versions.json`（含 repo commit）。PyRadiomics 參數改讀 `config/params.yaml`。
