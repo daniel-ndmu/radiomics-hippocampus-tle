@@ -1,0 +1,18 @@
+{
+ "time": "2026-12-02T10:05:58",
+ "repo_ref": "pre-test-lock",
+ "repo_commit": "c983dbb",
+ "python": "3.13.18",
+ "seed": 2026,
+ "demo_mode": false,
+ "pyradiomics": "3.1.1.dev111+g8ed579383",
+ "neuroCombat": "0.2.12",
+ "SimpleITK": "2.5.8",
+ "nibabel": "5.4.2",
+ "numpy": "2.4.6",
+ "pandas": "2.2.3",
+ "scipy": "1.16.3",
+ "scikit-learn": "1.6.1",
+ "PyYAML": "6.0.3",
+ "differs_from_requirements": {}
+}

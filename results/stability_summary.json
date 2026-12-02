@@ -1,0 +1,32 @@
+{
+ "n_features_total": 125,
+ "icc_threshold": 0.75,
+ "icc_form": "ICC(3,1)",
+ "icc_level": "asymmetry index",
+ "icc_segmentations": "FreeSurfer aseg vs hippocampal subfield module HBT (B11)",
+ "order": "ComBat -> ICC -> redundancy(ref vol_ai) -> scale -> LASSO",
+ "n_icc_subjects": 165,
+ "n_train": 168,
+ "n_pass_icc": 73,
+ "n_removed_as_volume_duplicate": 11,
+ "removed_as_volume_duplicate": [
+  "T1_hipAI_gldm_GrayLevelNonUniformity",
+  "T1_hipAI_glrlm_GrayLevelNonUniformity",
+  "T1_hipAI_glszm_GrayLevelNonUniformity",
+  "T1_hipAI_ngtdm_Coarseness",
+  "T1_hipAI_shape_MeshVolume",
+  "T1_hipAI_shape_VoxelVolume",
+  "T1_hipAI_glrlm_RunLengthNonUniformity",
+  "T1_hipAI_shape_SurfaceArea",
+  "T1_hipAI_glcm_Imc1",
+  "T1_hipAI_gldm_DependenceNonUniformity",
+  "T1_hipAI_shape_SurfaceVolumeRatio"
+ ],
+ "n_after_redundancy": 20,
+ "corr_max": 0.9,
+ "selected": [
+  "FL_hipAI_firstorder_90Percentile"
+ ],
+ "combat_applied": true,
+ "exploratory_perturbation_icc_n_pass": 50
+}
