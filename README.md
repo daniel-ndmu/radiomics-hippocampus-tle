@@ -15,7 +15,7 @@
 ## 結構
 
 ```
-notebooks/   Colab notebook（M0–M5：先切分 → 摺內建模 → 測試集僅開啟一次）
+notebooks/   Colab notebook（M0–M11，模組編號即執行順序：品管 → 切分 → 摺內建模 → 測試集僅開啟一次）
 config/      PyRadiomics 參數檔、事先寫定之分析設定、figshare 檔案清單
 docs/        計畫書補充說明、進度試算表
 results/     特徵矩陣、模型結果、圖表（執行後產生）
@@ -27,7 +27,7 @@ results/     特徵矩陣、模型結果、圖表（執行後產生）
 2. M0-1：自動 clone 本 repo 並安裝 `requirements-colab.txt`（PyRadiomics、neuroCombat、SimpleITK 固定版本及 nibabel）。`REPO_REF` 平時為 `"main"`；期末重現改為定版 tag（例 `pre-test-lock`），即取得與報告數字相同之程式版本。斷線或重新啟動後，自本格重跑。
 3. M0-2：選擇執行模式。`DEMO_MODE = True`（預設）以 PyRadiomics 示範影像及模擬特徵演練完整流程，示範數字非研究結果；真實資料設 `DEMO_MODE = False`，試跑另設 `PILOT_N = 3`。事先寫定之參數均讀自 `config/analysis.yaml`，並與計畫書寫定值逐項核對，不符即停止。
 4. M0-3：掛載 Google Drive（失敗時自動重試一次並列出處理方式），於 `ideas_radiomics/` 進行寫入測試；環境紀錄寫入 `versions.json`（套件版本、repo commit、執行時間、與 `requirements.txt` 不同之套件）。
-5. 真實資料：將 figshare tables_metadata 三個檔置於 Drive 之 `ideas_radiomics/metadata/`，再依 notebook 末尾之執行順序與檢查清單進行。中間結果均存於 Drive，M2a、M2b、M3 可續跑。
+5. 真實資料：將 figshare tables_metadata 三個檔置於 Drive 之 `ideas_radiomics/metadata/`，再依 notebook 末尾之執行順序與檢查清單進行。中間結果均存於 Drive，M2、M3、M5 可續跑。
 
 ## 防洩漏設計（對應課程「洩漏自我稽核五問」）
 
@@ -38,12 +38,12 @@ results/     特徵矩陣、模型結果、圖表（執行後產生）
 
 ## 真實資料下載與存放
 
-- 執行順序：M1a 世代篩選 → M2a 逐人下載 → M2b 對齊檢查與分割品管 → M2c／M3 萃取（可與品管判讀同時進行）→ M1b 品管後切分 → M3b 產生 `meta.csv` → M4 → M5。
+- 執行順序：M1 世代篩選 → M2 逐人下載 → M3 對齊檢查與品管縮圖 → M4／M5 萃取 → M6 FLAIR 配準檢查圖 → 品管判讀（人工，可與 M5 同時進行）→ M7 品管判定匯入 → M8 切分 → M9 產生 `meta.csv` → M10 建模 → M11 保留測試集。
 - `meta.csv`：`_batch` 為 T1 掃描儀型號三群（B12）；`_age` 為掃描時年齡級距下限（B14）；另含 `_sex`、`vol_ai`、`hs`、`ilae1`、`flair_thickness_mm`。
 - 影像組學特徵：T1 全部 107 個＋FLAIR 一階 18 個，共 125 個（B13）。多數 FLAIR 為 3–5 mm 厚切，故不採用 FLAIR 紋理特徵。
 - `config/figshare_freesurfer_files.csv`：figshare freesurfer_zip 之 542 個檔案清單（file_id、檔名、大小、MD5），2026/11/27 取得；下載時逐檔核對 MD5。
 - Drive 端每位受試者一個資料夾 `subjects/sub-<ID>/`：`T1w.nii.gz`、`FLAIR.nii.gz`、JSON、`aseg.nii.gz`、`orig.nii.gz`、`aseg.stats`、`hbt_lh.nii.gz`、`hbt_rh.nii.gz`、`flair_to_t1.tfm`、`features.json`。影像僅存於 Drive，不納入 repo。
-- 品管：M2b 產生 `qc/qc_page_*.png`（不顯示側別與病理）及 `qc/qc_decisions_template.csv`；判讀結果存為 `qc_decisions.csv`（收／退）。
+- 品管：M3 產生 `qc/qc_page_*.png`（不顯示側別與病理）及 `qc/qc_decisions_template.csv`；判讀結果填入 `qc/qc_decisions_A.csv`（收／退），由 M7 檢核後寫入正式檔 `qc_decisions.csv`。
 
 ## 分割穩定性與特徵篩選設定
 
@@ -74,7 +74,7 @@ results/     特徵矩陣、模型結果、圖表（執行後產生）
 - 取出檔案：`mri/aseg.mgz`、`mri/orig.mgz`、`stats/aseg.stats` 及左右 `hippoAmygLabels.HBT.FSvoxelSpace.mgz`（B11）。
 - HBT 缺漏（B15）：7 人（ID 70、71、317、351、358、415、416）之 FreeSurfer 未執行海馬迴亞區模組，無 HBT 檔；保留建模，僅於訓練摺內 ICC 排除（受試者資料夾以 `no_hbt` 標記）。
 - 隨機種子 2026；分析設定僅載明於 `config/analysis.yaml`（PyRadiomics 參數僅載明於 `config/params.yaml`），建模開始後不再擴充。
-- M3 運算設定：兩位受試者平行處理（Colab 免費版 2 核心），SimpleITK 每程序固定 1 條執行緒。ITK 隨機取樣配準（FLAIR→T1）之結果隨執行緒數略有差異，固定後結果與平行人數無關。M3 結束時擇一人於主程序重算，並與存檔結果比對。進度寫入 Drive 之 `ideas_radiomics/progress.txt`。
+- M5 運算設定：兩位受試者平行處理（Colab 免費版 2 核心），SimpleITK 每程序固定 1 條執行緒。ITK 隨機取樣配準（FLAIR→T1）之結果隨執行緒數略有差異，固定後結果與平行人數無關。M5 結束時擇一人於主程序重算，並與存檔結果比對。進度寫入 Drive 之 `ideas_radiomics/progress.txt`。
 - `requirements-colab.txt` 為 notebook 實際安裝之套件；`requirements.txt` 為完整環境（Colab 內建套件僅核對，不強制改版，差異寫入 `versions.json`）。
 
 ## 進度
