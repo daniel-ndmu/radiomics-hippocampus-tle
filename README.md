@@ -15,19 +15,34 @@
 ## 結構
 
 ```
-notebooks/   Colab notebook（M0–M11，模組編號即執行順序：品管 → 切分 → 摺內建模 → 測試集僅開啟一次）
+notebooks/   Colab notebook（M0–M12 為分析流程，模組編號即執行順序；R1–R2 為重現捷徑與結果比對）
 config/      PyRadiomics 參數檔、事先寫定之分析設定、figshare 檔案清單
 docs/        計畫書補充說明、進度試算表
-results/     特徵矩陣、模型結果、圖表（執行後產生）
+results/     特徵矩陣、模型結果、圖表（報告版本；MANIFEST.csv 載明各檔 MD5）
 ```
 
 ## Colab 執行方式
 
 1. 於 Colab 以「從 GitHub 開啟」載入 `notebooks/hippocampal_radiomics_TLE_colab_v2.ipynb`。
-2. M0-1：自動 clone 本 repo 並安裝 `requirements-colab.txt`（PyRadiomics、neuroCombat、SimpleITK 固定版本及 nibabel）。`REPO_REF` 平時為 `"main"`；期末重現改為定版 tag（例 `pre-test-lock`），即取得與報告數字相同之程式版本。斷線或重新啟動後，自本格重跑。
+2. M0-1：自動 clone 本 repo 並安裝 `requirements-colab.txt`（PyRadiomics、neuroCombat、SimpleITK 固定版本及 nibabel）。`REPO_REF` 平時為 `"main"`；期末重現改為繳交版 tag（參照「重現報告數字」），即取得與報告數字相同之程式版本。斷線或重新啟動後，自本格重跑。
 3. M0-2：選擇執行模式。`DEMO_MODE = True`（預設）以 PyRadiomics 示範影像及模擬特徵演練完整流程，示範數字非研究結果；真實資料設 `DEMO_MODE = False`，試跑另設 `PILOT_N = 3`。事先寫定之參數均讀自 `config/analysis.yaml`，並與計畫書寫定值逐項核對，不符即停止。
 4. M0-3：掛載 Google Drive（失敗時自動重試一次並列出處理方式），於 `ideas_radiomics/` 進行寫入測試；環境紀錄寫入 `versions.json`（套件版本、repo commit、執行時間、與 `requirements.txt` 不同之套件）。
 5. 真實資料：將 figshare tables_metadata 三個檔置於 Drive 之 `ideas_radiomics/metadata/`，再依 notebook 末尾之執行順序與檢查清單進行。中間結果均存於 Drive，M2、M3、M5 可續跑。
+
+## 重現報告數字（W18）
+
+兩條路線均於 Colab 執行，M0-1 之 `REPO_REF` 設為繳交版 tag（M0–M11 之程式內容與開啟測試集前之 `pre-test-lock` 相同）。
+
+| 路線 | 執行順序 | 需時（參考） | 說明 |
+|---|---|---|---|
+| 一、重現捷徑（建議） | M0 → M1 → R1 → M8 → M10 → M11 → M12 →（M4 → M13，事後探索分析）→ R2 | 約 15–30 分鐘 | 不下載影像。R1 自 `results/` 還原逐一受試者之輸出（四版本特徵矩陣、`meta.csv`、`qc_decisions.csv`、`perturbation_stats.csv`），逐檔以 MD5 核對；自 M8 切分起重新計算全部跨受試者統計量與模型。R2 逐檔比對重算結果與報告版本，輸出 `repro_check.csv`。 |
+| 二、完整重跑 | M0 → M12（參照 notebook 末尾之執行順序與檢查清單） | 約 6–8 小時 | 下載 244 人之 T1、FLAIR 與 FreeSurfer 輸出（流量約 50 GB，Drive 約 5 GB），M5 萃取約 3.2 小時。品管判讀為人工步驟：將 `results/qc_decisions.csv` 置於 Drive 之 `ideas_radiomics/`，略過人工判讀與 M7。 |
+
+兩條路線之共同前提：
+1. M0-2 設 `DEMO_MODE = False`。
+2. figshare tables_metadata 之 `Metadata_Release_Anon.csv` 置於 Drive 之 `ideas_radiomics/metadata/`（臨床資料表不納入 repo）。
+3. 路線一之輸出存於 Drive 之 `ideas_radiomics_repro/`，不覆寫路線二或原始執行之結果。
+4. `requirements-colab.txt` 鎖定 scikit-learn 1.6.1（產生報告數字之版本）：不同版本之巢狀 CV 內層擇選與隨機森林結果可能略有差異（2026/12/04 以 1.9.1 實測：主要比較、ICC、選入特徵完全一致，巢狀 CV 有 2／25 摺擇選不同、C-RF 指標略異）。其餘 Colab 內建套件不強制改版，版本差異由 R2 列出。另，M10 之 LASSO（liblinear）未固定 `random_state`（開啟測試集前之程式，依規定不修改），巢狀 CV 內層之擇選於 AUC 對 C 近乎平坦時可能隨執行而有少數摺不同（2026/12/04 同一環境重跑兩次，各有 2／25 摺不同）；主要比較、切分、ICC 與定版模型之測試集結果不受影響。
 
 ## 防洩漏設計（對應課程「洩漏自我稽核五問」）
 
@@ -65,6 +80,11 @@ results/     特徵矩陣、模型結果、圖表（執行後產生）
 | `nested_cv_C.csv`、`selection_frequency_C.csv` | 模型 C 巢狀 CV 結果、穩定度選擇頻率 |
 | `test_results.csv`、`fig_test.png`、`selected_features_C.csv` | 保留測試集結果（僅開啟一次） |
 | `versions.json` | 套件版本 |
+| `test_ids.csv`、`flow.csv`、`qc_decisions.csv` | 測試集名單、排除流程人數、品管判定（收／退） |
+| `meta.csv` | 逐一受試者之臨床與掃描資訊（批次、年齡級距、性別、`vol_ai`、HS、ILAE） |
+| `test_subgroups_B17.csv`、`main_comparison.json` | 探索性子群（B17）；主要比較之 ΔAUC、95% CI、DeLong P |
+| `table1_baseline.csv`、`report/fig_*.png` | 報告用基本資料表與圖（M12） |
+| `MANIFEST.csv` | 開啟測試集時產生之 22 個結果檔之大小與 MD5（R1 據以核對） |
 
 ## 可重現性
 

@@ -15,3 +15,5 @@ __pycache__/
 references/
 # Backup archives of results (contents committed individually)
 results/*.zip
+# Draft slides and AI working files — local only
+Claude outputs/
