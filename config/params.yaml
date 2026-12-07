@@ -1,4 +1,13 @@
 # PyRadiomics parameters (pre-specified in the proposal, Section 4)
+#
+# Pre-processing applied BEFORE PyRadiomics (notebook M4, per subject; comment added 2026-12-07 for documentation only,
+# no key below was changed, so PyRadiomics behaviour and all reported features are unchanged):
+#   1. N4 bias-field correction (SimpleITK; field estimated at shrink factor 4, brain mask = aseg > 0)
+#   2. Resampling to 1 x 1 x 1 mm isotropic: image = B-spline, masks = nearest neighbour (SimpleITK; not PyRadiomics)
+#   3. Subject-wise z-score within the brain mask, clipped at +/-3
+#   4. FLAIR: rigid registration to T1 (Mattes MI), aseg resampled to FLAIR space (nearest neighbour), then steps 1-3
+#   Because resampling is done beforehand, PyRadiomics resampledPixelSpacing is intentionally not set.
+#   Masks: aseg 17/53 (hippocampus); second segmentation HBT labels 226/231/232 (B11); FLAIR uses first-order only (B13).
 # Images are z-scored per subject (clipped at ±3) before extraction, so normalize=False.
 setting:
   binWidth: 0.05          # z units; up to 120 grey levels within ±3

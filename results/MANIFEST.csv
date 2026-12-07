@@ -33,3 +33,4 @@ features_AMY_v0.csv,694800,525ad00872153c6a10a29e831b3c4944,"2026-12-07 04:41 (M
 features_AMY_hbt.csv,683203,bedb0bad16679fb805a0929736ab625d,"2026-12-07 04:41 (M13, Colab UTC)"
 test_predictions.csv,6695,c744ee9f73e2ac25be16a360a24cbec4,"2026-12-07 02:30 (M13, Colab UTC)"
 repro_check.csv,515,328bc35f7c9d41d2631ccb626fc7f25d,"2026-12-07 05:34 (M13, Colab UTC)"
+cohort.csv,2392,7ece093f6c16b03ead6331d80235d503,2026-12-07 (R0；M1 篩選結果與順序)

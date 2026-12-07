@@ -1,106 +1,142 @@
 # 海馬迴 MRI 影像組學輔助內側顳葉癲癇側化
 
-課程「人工智慧於醫學影像組學的分析與應用」學期專題（115 學年度第 1 學期）。
+課程「人工智慧於醫學影像組學的分析與應用」學期專題（115 學年度第 1 學期）｜朱凱麟 815010026
 
-研究問題：術前 MRI 雙側海馬迴之影像組學不對稱特徵，於「海馬迴體積不對稱＋年齡組＋性別」基準模型之外，能否提升藥物難治型內側顳葉癲癇（mTLE）左右側化之鑑別力。
+**三行摘要**
+1. **安裝**：於 Colab 開啟 notebook（[從 GitHub 開啟](https://colab.research.google.com/github/daniel-ndmu/radiomics-hippocampus-tle/blob/main/notebooks/hippocampal_radiomics_TLE_colab_v2.ipynb)），執行 M0-1 即自動 clone 本 repo 並安裝 `requirements-colab.txt`。
+2. **執行**：依序執行 M0-1 → M0-2 → M0-3 → **R0** → M8 → M10-1 → M10-2 → M11 → M12-1 → M12-2 → M4 → M13-1 → M13-2 → R2；**不需修改任何儲存格、不需下載影像、不需 Google Drive**，約 30–60 分鐘。
+3. **結果**：M11 印出主要比較 ΔAUC(C − A) = 0.005（95% CI −0.005–0.022），DeLong P = 0.3695；R2 印出「✓ 全部與報告版本一致」。
 
-主要假說：於事先切出、僅開啟一次之保留測試集上，模型 C 之 AUC 較基準模型 A 高 ≥ 0.05，且模型 C 之測試 AUC 與訓練集交叉驗證 AUC 相差 < 0.05。
+研究問題：術前 MRI 雙側海馬迴之影像組學不對稱特徵，於「海馬迴體積不對稱＋年齡組＋性別」基準模型（模型 A）之外，能否提升藥物難治型內側顳葉癲癇（mTLE）左右側化之鑑別力（模型 C）。
+主要假說：於事先切出、僅開啟一次之保留測試集上，AUC(C) − AUC(A) ≥ 0.05，且模型 C 之巢狀 CV AUC − 測試 AUC < 0.05。
 
-## 資料
+---
 
-- 來源：IDEAS（Imaging Database for Epilepsy And Surgery），公開於 OpenNeuro；資料連結參照 cnnp-lab.com/ideas-data。
-- 引用：Taylor PN, et al. *Epilepsia*. 2025;66(2):471–481. doi:10.1111/epi.18192
-- **本 repo 不含任何影像**。原始 T1、FLAIR 由 notebook 自 OpenNeuro 下載；FreeSurfer 分割與臨床資料表取自 figshare（參照「可重現性」）。
+## 一、環境
 
-## 結構
+- 執行平台：Google Colab（Python 3.13，免費版 2 核心即可）。
+- 套件：M0-1 依 `requirements-colab.txt` 安裝 PyRadiomics（GitHub commit 8ed5793）、neuroCombat 0.2.12、SimpleITK 2.5.8、nibabel、**scikit-learn 1.6.1**；其餘使用 Colab 內建套件。完整環境列於 `requirements.txt`。
+- 實際版本於 M0-3 寫入 `versions.json`；與報告版本（`results/versions.json`）不同之套件由 R2 列出。
+- 路徑：重現時全部輸出存於 `/content/ideas_radiomics_repro/`（R0 設定）；完整重跑時存於 Drive 之 `ideas_radiomics/`（M0-3 設定）。路徑僅於此二格設定。
 
-```
-notebooks/   Colab notebook（M0–M12 為分析流程，模組編號即執行順序；R1–R2 為重現捷徑與結果比對）
-config/      PyRadiomics 參數檔、事先寫定之分析設定、figshare 檔案清單
-docs/        計畫書補充說明、進度試算表
-results/     特徵矩陣、模型結果、圖表（報告版本；MANIFEST.csv 載明各檔 MD5）
-```
+## 二、版本
 
-## Colab 執行方式
+| 項目 | 版本 |
+|---|---|
+| 影像資料 | OpenNeuro `ds005602` v1.0.0（2024/10/28，doi:10.18112/openneuro.ds005602.v1.0.0），原始 T1w 與 FLAIR |
+| FreeSurfer 分割 | IDEAS 公開、經人工檢查之 FreeSurfer 7.3.2（figshare freesurfer_zip；檔案清單與 MD5 見 `config/figshare_freesurfer_files.csv`） |
+| 臨床資料表 | figshare tables_metadata 之 `Metadata_Release_Anon.csv`（不納入 repo；重現時以 `results/cohort.csv` 取代，見第三節） |
+| 程式 | 本 repo；開啟測試集前之定版為 Git tag `pre-test-lock`（c983dbb，2026/12/02）。之後僅新增儲存格（R0、R1、M12、M13、R2），原有程式格未修改 |
+| 事先寫定之設定 | `config/analysis.yaml`（M0-2 逐項核對）；PyRadiomics 參數 `config/params.yaml`（檔首註解載明前處理與重取樣設定） |
+| 隨機種子 | 2026（切分、交叉驗證、bootstrap、隨機森林）；LASSO（liblinear）未固定，見第六節 |
 
-1. 於 Colab 以「從 GitHub 開啟」載入 `notebooks/hippocampal_radiomics_TLE_colab_v2.ipynb`。
-2. M0-1：自動 clone 本 repo 並安裝 `requirements-colab.txt`（PyRadiomics、neuroCombat、SimpleITK 固定版本及 nibabel）。`REPO_REF` 平時為 `"main"`；期末重現改為繳交版 tag（參照「重現報告數字」），即取得與報告數字相同之程式版本。斷線或重新啟動後，自本格重跑。
-3. M0-2：選擇執行模式。`DEMO_MODE = True`（預設）以 PyRadiomics 示範影像及模擬特徵演練完整流程，示範數字非研究結果；真實資料設 `DEMO_MODE = False`，試跑另設 `PILOT_N = 3`。事先寫定之參數均讀自 `config/analysis.yaml`，並與計畫書寫定值逐項核對，不符即停止。
-4. M0-3：掛載 Google Drive（失敗時自動重試一次並列出處理方式），於 `ideas_radiomics/` 進行寫入測試；環境紀錄寫入 `versions.json`（套件版本、repo commit、執行時間、與 `requirements.txt` 不同之套件）。
-5. 真實資料：將 figshare tables_metadata 三個檔置於 Drive 之 `ideas_radiomics/metadata/`，再依 notebook 末尾之執行順序與檢查清單進行。中間結果均存於 Drive，M2、M3、M5 可續跑。
+引用：Taylor PN, et al. The Imaging Database for Epilepsy And Surgery (IDEAS). *Epilepsia*. 2025;66(2):471–481. doi:10.1111/epi.18192。**本 repo 不含任何影像或臨床原始表。**
 
-## 重現報告數字（W18）
+## 三、執行順序
 
-兩條路線均於 Colab 執行，M0-1 之 `REPO_REF` 設為繳交版 tag（M0–M11 之程式內容與開啟測試集前之 `pre-test-lock` 相同）。
+### 路線一：重現報告數字（建議；約 30–60 分鐘）
 
-| 路線 | 執行順序 | 需時（參考） | 說明 |
+> M0-1 → M0-2 → M0-3 → **R0** → M8 → M10-1 → M10-2 → M11 → M12-1 → M12-2 → M4 → M13-1 → M13-2 → R2
+
+- 不需修改任何儲存格（M0-2 之 `DEMO_MODE` 維持預設，R0 自動切換為重現模式）。
+- R0 自 `results/` 還原切分前之逐一受試者輸出：四版本特徵矩陣、`meta.csv`、`qc_decisions.csv`、`perturbation_stats.csv`，以及世代名單 `cohort.csv`（受試者 ID 與切除側，依 M1 篩選順序）與排除流程 `flow.csv`；逐檔以 `results/MANIFEST.csv` 之 MD5 核對。
+- 自 M8 切分起重新計算全部跨受試者統計量（ComBat、ICC、冗餘移除、標準化、LASSO）與模型；M11 重新以定版模型預測測試集（同一程式、同一資料，屬重現，非新增之測試集使用）。
+- M4 僅定義前處理函式；M13-2 直接讀取 `results/features_AMY_*.csv`，不需影像。
+- R2 逐檔比對九項輸出與報告版本，結果存於 `repro_check.csv`。
+
+### 路線二：完整重跑（約 6–8 小時，需 Google Drive）
+
+> M0-1 → M0-2（改 `DEMO_MODE = False`）→ M0-3 → M1 → M2 → M3 → M4 → M5 → M6 →〔品管判讀〕→ M7 → M8 → M9 → M10 → M11 → M12 → M4 → M13（R0、R1、R2 不需執行）
+
+- 須將 `Metadata_Release_Anon.csv` 置於 Drive 之 `ideas_radiomics/metadata/`。
+- 下載 244 人之 T1、FLAIR 與 FreeSurfer 輸出（流量約 50 GB，Drive 約 5 GB）；M5 萃取約 3.2 小時，M13-2 杏仁核萃取約 2 小時；M2、M5、M13-2 均可續跑。
+- 品管判讀為人工步驟；重跑者可將 `results/qc_decisions.csv` 置於 Drive 之 `ideas_radiomics/`，略過判讀與 M7。
+- 示範模式（`DEMO_MODE = True`，預設）以 PyRadiomics 示範影像與模擬特徵演練流程，**示範數字非研究結果**。
+- R1 為以臨床原始表重建世代之替代重現路線（M0 → M1 → R1 → M8 …），一般重現請用 R0。
+
+## 四、預期輸出
+
+| 項目 | 預期值 | 印出之儲存格 | 檔案（`results/` 為報告版本） |
 |---|---|---|---|
-| 一、重現捷徑（建議） | M0 → M1 → R1 → M8 → M10 → M11 → M12 →（M4 → M13，事後探索分析）→ R2 | 約 30–60 分鐘（M13-2 讀取 repo 之杏仁核特徵檔時；自影像萃取另需約 2 小時） | 不下載影像。R1 自 `results/` 還原逐一受試者之輸出（四版本特徵矩陣、`meta.csv`、`qc_decisions.csv`、`perturbation_stats.csv`），逐檔以 MD5 核對；自 M8 切分起重新計算全部跨受試者統計量與模型。R2 逐檔比對重算結果與報告版本，輸出 `repro_check.csv`。 |
-| 二、完整重跑 | M0 → M12（參照 notebook 末尾之執行順序與檢查清單） | 約 6–8 小時 | 下載 244 人之 T1、FLAIR 與 FreeSurfer 輸出（流量約 50 GB，Drive 約 5 GB），M5 萃取約 3.2 小時。品管判讀為人工步驟：將 `results/qc_decisions.csv` 置於 Drive 之 `ideas_radiomics/`，略過人工判讀與 M7。 |
+| 世代與切分 | 244 → 品管 240；訓練 168（左 93／右 75）、測試 72（左 40／右 32） | R0、M8 | `flow.csv`、`test_ids.csv` |
+| ICC 篩選 | ICC ≥ 0.75：73／125（ICC 樣本 165）；與體積重複移除 11；冗餘後 20 | M10-2 | `stability_summary.json`、`icc_train_final.csv` |
+| 訓練集 CV AUC | A 0.968、B 0.960、C 0.964（巢狀）、C-RF 0.964 | M10-2 | `test_results.csv`、`nested_cv_C.csv` |
+| **主要比較** | **測試 AUC A 0.985、C 0.991；ΔAUC 0.005（−0.005–0.022），DeLong P = 0.3695；B6 判定「本樣本無法證明增量」** | M11 | `main_comparison.json`、`test_results.csv` |
+| 假說第二條 | 巢狀 CV − 測試 = −0.027（< 0.05，通過） | M11 | `test_results.csv` |
+| 探索性子群（B17） | 體積不明確 n = 34：A 0.932、C 0.957、ΔAUC 0.025（−0.022–0.096） | M11 | `test_subgroups_B17.csv` |
+| 基本資料表與報告用圖 | 測試集 HS 90.3%、訓練集 81.5% | M12-1、M12-2 | `table1_baseline.csv`、`report/fig_*.png` |
+| 事後探索：ILAE 1 | ILAE 1（n = 34）A、C 均 1.000；ILAE 2–5（n = 36）ΔAUC 0.022（0.000–0.065） | M13-1 | `m13_ilae1_sensitivity.csv` |
+| 事後探索：杏仁核 | 海馬迴 C − A −0.005 ± 0.014；杏仁核 +0.001 ± 0.010 | M13-2 | `m13_specificity_summary.json` |
+| 重現比對 | 九項均「一致」 | R2 | `repro_check.csv` |
 
-兩條路線之共同前提：
-1. M0-2 設 `DEMO_MODE = False`。
-2. figshare tables_metadata 之 `Metadata_Release_Anon.csv` 置於 Drive 之 `ideas_radiomics/metadata/`（臨床資料表不納入 repo）。
-3. 路線一之輸出存於 Drive 之 `ideas_radiomics_repro/`，不覆寫路線二或原始執行之結果。
-4. `requirements-colab.txt` 鎖定 scikit-learn 1.6.1（產生報告數字之版本）：不同版本之巢狀 CV 內層擇選與隨機森林結果可能略有差異（2026/12/04 以 1.9.1 實測：主要比較、ICC、選入特徵完全一致，巢狀 CV 有 2／25 摺擇選不同、C-RF 指標略異）。其餘 Colab 內建套件不強制改版，版本差異由 R2 列出。2026/12/07 於 Colab（scikit-learn 1.6.1）以重現捷徑實測：R2 九項均與報告版本一致（含巢狀 CV 25 摺）。另，M10 之 LASSO（liblinear）未固定 `random_state`（開啟測試集前之程式，依規定不修改）；於沙盒（scikit-learn 1.9.1、多核心）重跑兩次時，巢狀 CV 各有 2／25 摺擇選不同，可能來自套件版本或平行運算之隨機性。主要比較、切分、ICC 與定版模型之測試集結果均不受影響。
+2026/12/07 已於 Colab（scikit-learn 1.6.1）實測重現，R2 九項均一致。輸出檔之完整說明見第五節。
 
-## 防洩漏設計（對應課程「洩漏自我稽核五問」）
+---
 
+## 五、資料與設計說明
+
+### 防洩漏設計（對應課程「洩漏自我稽核五問」）
 - 切分單位為病人；左右海馬迴合併為同一人之不對稱特徵。
-- 切分前僅執行逐一受試者運算（前處理、萃取、不對稱指標）。
-- ComBat、ICC 篩選、冗餘移除、標準化、LASSO 均於交叉驗證摺內執行；模型 C 之訓練集 CV AUC 以巢狀交叉驗證估計。
+- 切分前僅執行逐一受試者運算（前處理、萃取、不對稱指標、分割品管）。
+- ComBat、ICC 篩選、冗餘移除、標準化、LASSO 均於交叉驗證摺內執行；模型 C 之 CV AUC 以巢狀交叉驗證估計。
 - 保留測試集僅開啟一次（`open_test_once()` 第二次呼叫即報錯）；開啟前以 Git tag `pre-test-lock` 標記程式與設定版本。
 
-## 真實資料下載與存放
+### 分割穩定性與特徵篩選
+- 分割：FreeSurfer `aseg` 海馬迴 17／53（主要）；第二套分割為海馬迴亞區模組之 HBT（`[lr]h.hippoAmygLabels.HBT.FSvoxelSpace.mgz`，標籤 226／231／232；B11）。
+- ICC(3,1)：以 aseg 與 HBT 於**左右不對稱指標**層級計算，門檻 0.75，僅用訓練摺受試者；無 HBT 之 7 人不參與（B15）。
+- 擾動（探索性）：aseg 1 體素侵蝕與膨脹（SimpleITK，3D）；強度見 `perturbation_stats.csv`，擾動 ICC 見 `icc_train_final.csv`，僅報告，不用於篩選。
+- 摺內順序：ComBat（批次＝T1 掃描儀型號 3 群，B12）→ ICC → 冗餘移除（Spearman |ρ| ≤ 0.90，以 `vol_ai` 為參照，B1）→ 標準化 → LASSO（≤ 5 個）。
+- 前處理（M4，逐一受試者）：N4 → B-spline 重取樣 1 mm 等向 → 腦組織 z 分數截斷 ±3；FLAIR 剛體配準至 T1。特徵：T1 107 個＋FLAIR 一階 18 個，共 125 個（B13）。
+- 上述設定均於開啟測試集前寫定，載明於 `docs/計畫書補充說明_20261125.md`（B1–B17）。
 
-- 執行順序：M1 世代篩選 → M2 逐人下載 → M3 對齊檢查與品管縮圖 → M4／M5 萃取 → M6 FLAIR 配準檢查圖 → 品管判讀（人工，可與 M5 同時進行）→ M7 品管判定匯入 → M8 切分 → M9 產生 `meta.csv` → M10 建模 → M11 保留測試集。
-- `meta.csv`：`_batch` 為 T1 掃描儀型號三群（B12）；`_age` 為掃描時年齡級距下限（B14）；另含 `_sex`、`vol_ai`、`hs`、`ilae1`、`flair_thickness_mm`。
-- 影像組學特徵：T1 全部 107 個＋FLAIR 一階 18 個，共 125 個（B13）。多數 FLAIR 為 3–5 mm 厚切，故不採用 FLAIR 紋理特徵。
-- `config/figshare_freesurfer_files.csv`：figshare freesurfer_zip 之 542 個檔案清單（file_id、檔名、大小、MD5），2026/11/27 取得；下載時逐檔核對 MD5。
-- Drive 端每位受試者一個資料夾 `subjects/sub-<ID>/`：`T1w.nii.gz`、`FLAIR.nii.gz`、JSON、`aseg.nii.gz`、`orig.nii.gz`、`aseg.stats`、`hbt_lh.nii.gz`、`hbt_rh.nii.gz`、`flair_to_t1.tfm`、`features.json`。影像僅存於 Drive，不納入 repo。
-- 品管：M3 產生 `qc/qc_page_*.png`（不顯示側別與病理）及 `qc/qc_decisions_template.csv`；判讀結果填入 `qc/qc_decisions_A.csv`（收／退），由 M7 檢核後寫入正式檔 `qc_decisions.csv`。
+### 完整重跑之資料存放（Drive）
+- 每位受試者一個資料夾 `subjects/sub-<ID>/`：`T1w.nii.gz`、`FLAIR.nii.gz`、JSON、`aseg.nii.gz`、`orig.nii.gz`、`aseg.stats`、`hbt_lh.nii.gz`、`hbt_rh.nii.gz`、`flair_to_t1.tfm`、`features.json`、`features_amy.json`。影像僅存於 Drive，不納入 repo。
+- FreeSurfer 下載連結格式：`https://ndownloader.figshare.com/files/<file_id>?private_link=b13b8bb41390d3f7a088`（須用 `ndownloader.figshare.com` 網域）。
+- 臨床資料表原始檔有一列完全重複（ID 209），程式去除後為 442 人；原始檔不修改。
+- 品管：M3 產生 `qc/qc_page_*.png`（不顯示側別與病理）；判讀填入 `qc/qc_decisions_A.csv`（收／退），由 M7 檢核後寫入 `qc_decisions.csv`。
 
-## 分割穩定性與特徵篩選設定
-
-- 分割：IDEAS 公開、經人工檢查之 FreeSurfer 7.3.2 `aseg`（海馬迴 17／53；杏仁核 18／54 為探索性對照）。
-- 兩套分割（B11）：FreeSurfer `aseg`（主要）與 FreeSurfer 海馬迴亞區模組之 HBT（`[lr]h.hippoAmygLabels.HBT.FSvoxelSpace.mgz`，取標籤 226／231／232）。兩者之 Dice 輸出於 `volumes_alignment.csv`。
-- ICC：ICC(3,1)，以 aseg 與 HBT 兩套分割於**左右不對稱指標**層級計算，門檻 0.75，僅用訓練摺受試者；無 HBT 之 7 人不參與 ICC 計算（B15）。
-- 擾動（探索性）：aseg 另行 1 體素侵蝕與膨脹（SimpleITK，3D）並萃取；擾動強度輸出於 `perturbation_stats.csv`，擾動 ICC 輸出於 `icc_train_final.csv`，僅報告，不用於篩選。
-- 摺內順序：ComBat（以 aseg 版本估計，同一參數套用至 HBT 版本）→ ICC → 冗餘移除（Spearman |ρ| ≤ 0.90，以 `vol_ai` 為參照）→ 標準化 → LASSO（≤ 5 個）。
-- 上述設定均於開啟測試集前寫定（B1–B4：2026/11/25；B11：2026/11/27；B12–B15：2026/12/01），載明於 `docs/計畫書補充說明_20261125.md`。
-
-## 輸出檔（`results/`，執行後產生）
+### 輸出檔（`results/`）
 
 | 檔案 | 內容 |
 |---|---|
-| `features_AI_v0/hbt/ero/dil.csv` | 原始版特徵矩陣（aseg／HBT／侵蝕／膨脹之不對稱指標） |
+| `features_AI_v0/hbt/ero/dil.csv` | 原始版特徵矩陣（aseg／HBT／侵蝕／膨脹之不對稱指標；244 人 × 200 欄，建模取 125 欄） |
 | `features_AI_filtered_train.csv`、`features_AI_filtered_test.csv` | 篩選後版特徵矩陣（ICC＋冗餘移除後） |
-| `perturbation_stats.csv` | 遮罩擾動強度 |
+| `cohort.csv`、`flow.csv`、`qc_decisions.csv`、`test_ids.csv` | 世代名單（ID、切除側）、排除流程人數、品管判定、測試集名單 |
+| `meta.csv` | 逐一受試者之掃描與臨床資訊（批次、年齡級距、性別、`vol_ai`、HS、ILAE） |
+| `perturbation_stats.csv`、`volumes_alignment.csv`、`flair_registration.csv` | 遮罩擾動強度、對齊與兩套分割 Dice、FLAIR 配準 |
 | `stability_summary.json`、`icc_train_final.csv` | ICC 與篩選摘要 |
-| `nested_cv_C.csv`、`selection_frequency_C.csv` | 模型 C 巢狀 CV 結果、穩定度選擇頻率 |
-| `test_results.csv`、`fig_test.png`、`selected_features_C.csv` | 保留測試集結果（僅開啟一次） |
-| `versions.json` | 套件版本 |
-| `test_ids.csv`、`flow.csv`、`qc_decisions.csv` | 測試集名單、排除流程人數、品管判定（收／退） |
-| `meta.csv` | 逐一受試者之臨床與掃描資訊（批次、年齡級距、性別、`vol_ai`、HS、ILAE） |
-| `test_subgroups_B17.csv`、`main_comparison.json` | 探索性子群（B17）；主要比較之 ΔAUC、95% CI、DeLong P |
-| `table1_baseline.csv`、`report/fig_*.png` | 報告用基本資料表與圖（M12） |
-| `m13_ilae1_sensitivity.csv`、`test_predictions.csv` | 事後探索：術後 ILAE 1 敏感度分析；定版模型之測試集預測機率（M13-1） |
-| `features_AMY_v0.csv`、`features_AMY_hbt.csv` | 事後探索：訓練集 168 人之杏仁核不對稱特徵（aseg／HBT；M13-2 直接讀取，不需影像） |
-| `m13_amygdala_nested_cv.csv`、`m13_specificity_summary.json` | 事後探索：杏仁核特異性對照（訓練集巢狀 CV，逐摺與海馬迴配對） |
-| `repro_check.csv` | 2026/12/07 Colab 重現捷徑之 R2 比對結果（九項均一致） |
-| `MANIFEST.csv` | 上列各檔之大小與 MD5（R1 據以核對前 22 個檔案）；M12、M13 之輸出亦列入 |
+| `nested_cv_C.csv`、`selection_frequency_C.csv`、`selected_features_C.csv` | 模型 C 巢狀 CV、穩定度選擇頻率、定版選入特徵 |
+| `test_results.csv`、`main_comparison.json`、`test_subgroups_B17.csv`、`fig_test.png` | 保留測試集結果（僅開啟一次）；主要比較；B17 子群；ROC、校準、決策曲線 |
+| `table1_baseline.csv`、`report/fig_*.png` | 基本資料表與報告用圖（M12） |
+| `test_predictions.csv`、`m13_*.csv／json`、`features_AMY_*.csv` | 事後探索分析（M13） |
+| `repro_check.csv`、`versions.json` | 重現比對結果；報告版本之套件版本 |
+| `MANIFEST.csv` | 上列各檔之大小與 MD5 |
 
-## 可重現性
+## 六、已知偏離與限制（程式面）
 
-- OpenNeuro 資料集編號與版本：`ds005602` v1.0.0（2024/10/28，doi:10.18112/openneuro.ds005602.v1.0.0），僅含原始 T1w 與 FLAIR。
-- 臨床資料表：figshare tables_metadata 之 `Metadata_Release_Anon.csv`（置於 Drive 之 `metadata/`，不納入 repo）。原始表有一列完全重複（ID 209），程式去除後為 442 人；原始檔不修改。
-- FreeSurfer：figshare freesurfer_zip，每人一個 `<ID>.tar.gz`，下載連結格式為 `https://ndownloader.figshare.com/files/<file_id>?private_link=b13b8bb41390d3f7a088`。2026/11/27 實測 `figshare.com/ndownloader/...` 對程式下載回傳驗證頁，須使用 `ndownloader.figshare.com` 網域。
-- 取出檔案：`mri/aseg.mgz`、`mri/orig.mgz`、`stats/aseg.stats` 及左右 `hippoAmygLabels.HBT.FSvoxelSpace.mgz`（B11）。
-- HBT 缺漏（B15）：7 人（ID 70、71、317、351、358、415、416）之 FreeSurfer 未執行海馬迴亞區模組，無 HBT 檔；保留建模，僅於訓練摺內 ICC 排除（受試者資料夾以 `no_hbt` 標記）。
-- 隨機種子 2026；分析設定僅載明於 `config/analysis.yaml`（PyRadiomics 參數僅載明於 `config/params.yaml`），建模開始後不再擴充。
-- M5 運算設定：兩位受試者平行處理（Colab 免費版 2 核心），SimpleITK 每程序固定 1 條執行緒。ITK 隨機取樣配準（FLAIR→T1）之結果隨執行緒數略有差異，固定後結果與平行人數無關。M5 結束時擇一人於主程序重算，並與存檔結果比對。進度寫入 Drive 之 `ideas_radiomics/progress.txt`。
-- `requirements-colab.txt` 為 notebook 實際安裝之套件；`requirements.txt` 為完整環境（Colab 內建套件僅核對，不強制改版，差異寫入 `versions.json`）。
+- M10 之 LASSO（liblinear）未固定 `random_state`（開啟測試集前之程式，依規定不修改）。Colab 鎖定 scikit-learn 1.6.1 重跑時完全一致；於其他版本與多核心環境曾見巢狀 CV 有 2／25 摺擇選不同，主要比較、切分、ICC 與測試集結果不受影響。
+- 模型 C 之 LASSO 保底規則：12／25 摺最佳 C 為搜尋下界、係數全為 0 時，程式保留 ICC 最高之 1 個特徵；選擇頻率 0.92 主要反映此規則（補充說明「測試集開啟後之發現」）。
+- M12、M13、R0–R2 為測試集開啟後新增；M13 標示為事後探索分析，不作為主要結論。跨協定分析未執行。
 
-## 進度
+## 七、RQS 自評（16 項；拿不到之項目列為待辦）
 
-參照 `docs/project_plan.xlsx`。期末口頭報告 W17–W18（12/24、12/31）；實作成果 W18（12/31）繳交。
+| # | 項目（配分） | 自評 | 依據／待辦 |
+|---|---|---|---|
+| 1 | 影像取得協定（0~+2） | 部分 | 掃描儀 3 型號、序列與解析度載於 BIDS JSON；多協定以摺內 ComBat 調和。協定非公開標準協定 |
+| 2 | 多重分割（0/+1） | 部分 | aseg 與 HBT 兩套分割計算 ICC，另有侵蝕／膨脹擾動。待辦：品管僅一位判讀者，12/09 隔週盲審 24 例報告判讀者內一致率 |
+| 3 | 假體研究（0/+1） | 拿不到 | 回溯性公開資料，無法補做；列為限制 |
+| 4 | 多時間點影像（0/+1） | 拿不到 | 每人僅一次術前影像；列為限制 |
+| 5 | 特徵縮減或多重檢定校正（−3/+3） | 拿得到 | ICC、冗餘移除、LASSO 均於摺內；生物關聯以 FDR 校正 |
+| 6 | 納入非影像變項（0/+1） | 拿得到 | 模型 A、C 含年齡組、性別與海馬迴體積不對稱 |
+| 7 | 生物相關性（0/+1） | 部分 | 選入特徵與 HS 病理無關聯（q_FDR 0.647）；非 HS 僅 7 例。待辦：病理定量或他院非 HS 病例 |
+| 8 | 臨界值分析（0/+1） | 拿得到 | Youden 切點以訓練集樣本外預測決定 |
+| 9 | 判別統計與重抽樣（0~+2） | 拿得到 | AUC、AUPRC；巢狀 CV；1,000 次 bootstrap 95% CI |
+| 10 | 校準統計（0~+2） | 部分 | 校準斜率、截距、Brier 與校準曲線（`fig_test.png`）。待辦：以重抽樣估計校準之不確定性 |
+| 11 | 前瞻設計並登錄（0/+7） | 拿不到 | 回溯性研究，屬設計取捨 |
+| 12 | 驗證（−5~+5） | 部分 | 同院保留測試集（僅開啟一次）。待辦：取得外部資料前不宣稱外部驗證 |
+| 13 | 與金標準比較（0/+2） | 部分 | 與現行定量做法（海馬迴體積不對稱）直接比較；完整術前評估資料 IDEAS 未提供 |
+| 14 | 潛在臨床效用（0~+2） | 部分 | 測試集決策曲線（`fig_test.png`）；未實際用於臨床 |
+| 15 | 成本效益分析（0/+1） | 不適用 | 增量價值未獲證實，成本效益無意義 |
+| 16 | 開放科學與資料（0~+4） | 拿得到 | 影像與分割公開（OpenNeuro、figshare）；程式、參數檔、特徵矩陣公開於本 repo |
+
+RQS 最弱三項（口頭報告）：#2 多重分割、#12 驗證、#7 生物相關性。
