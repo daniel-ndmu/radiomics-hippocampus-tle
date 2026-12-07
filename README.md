@@ -3,8 +3,8 @@
 課程「人工智慧於醫學影像組學的分析與應用」學期專題（115 學年度第 1 學期）｜朱凱麟 815010026
 
 **三行摘要**
-1. **安裝**：於 Colab 開啟 notebook（[從 GitHub 開啟](https://colab.research.google.com/github/daniel-ndmu/radiomics-hippocampus-tle/blob/main/notebooks/hippocampal_radiomics_TLE_colab_v2.ipynb)），執行 M0-1 即自動 clone 本 repo 並安裝 `requirements-colab.txt`。
-2. **執行**：依序執行 M0-1 → M0-2 → M0-3 → **R0** → M8 → M10-1 → M10-2 → M11 → M12-1 → M12-2 → M4 → M13-1 → M13-2 → R2；**不需修改任何儲存格、不需下載影像、不需 Google Drive**，約 30–60 分鐘。
+1. **安裝**：於 Colab 開啟重現用 notebook（[reproduce_W18.ipynb 從 GitHub 開啟](https://colab.research.google.com/github/daniel-ndmu/radiomics-hippocampus-tle/blob/main/notebooks/reproduce_W18.ipynb)）；第一格自動 clone 本 repo 並安裝 `requirements-colab.txt`。
+2. **執行**：選單「執行階段 → 全部執行」；**不需修改任何儲存格、不需下載影像、不需 Google Drive**，約 15–30 分鐘。
 3. **結果**：M11 印出主要比較 ΔAUC(C − A) = 0.005（95% CI −0.005–0.022），DeLong P = 0.3695；R2 印出「✓ 全部與報告版本一致」，或「✓ 主要結果與報告版本一致」（僅巢狀 CV 有微小差異，見第六節）。
 
 研究問題：術前 MRI 雙側海馬迴之影像組學不對稱特徵，於「海馬迴體積不對稱＋年齡組＋性別」基準模型（模型 A）之外，能否提升藥物難治型內側顳葉癲癇（mTLE）左右側化之鑑別力（模型 C）。
@@ -26,7 +26,7 @@
 | 影像資料 | OpenNeuro `ds005602` v1.0.0（2024/10/28，doi:10.18112/openneuro.ds005602.v1.0.0），原始 T1w 與 FLAIR |
 | FreeSurfer 分割 | IDEAS 公開、經人工檢查之 FreeSurfer 7.3.2（figshare freesurfer_zip；檔案清單與 MD5 見 `config/figshare_freesurfer_files.csv`） |
 | 臨床資料表 | figshare tables_metadata 之 `Metadata_Release_Anon.csv`（不納入 repo；重現時以 `results/cohort.csv` 取代，見第三節） |
-| 程式 | 本 repo；開啟測試集前之定版為 Git tag `pre-test-lock`（c983dbb，2026/12/02）。之後僅新增儲存格（R0、R1、M12、M13、R2），原有程式格未修改 |
+| 程式 | 主 notebook `notebooks/hippocampal_radiomics_TLE_colab_v2.ipynb`（完整流程 M0–M13、R0–R2、Q2）；重現用 `notebooks/reproduce_W18.ipynb`（14 格，由主 notebook 產生）。本 repo；開啟測試集前之定版為 Git tag `pre-test-lock`（c983dbb，2026/12/02）。之後僅新增儲存格（R0、R1、M12、M13、R2），原有程式格未修改 |
 | 事先寫定之設定 | `config/analysis.yaml`（M0-2 逐項核對）；PyRadiomics 參數 `config/params.yaml`（檔首註解載明前處理與重取樣設定） |
 | 隨機種子 | 2026（切分、交叉驗證、bootstrap、隨機森林）；LASSO（liblinear）未固定，見第六節 |
 
@@ -34,7 +34,9 @@
 
 ## 三、執行順序
 
-### 路線一：重現報告數字（建議；約 30–60 分鐘）
+### 路線一：重現報告數字（建議；約 15–30 分鐘）
+
+**`notebooks/reproduce_W18.ipynb` →「全部執行」。** 該檔之 14 個程式格由主 notebook 原樣複製，依下列順序排列（以 `python notebooks/build_reproduce_notebook.py --check` 核對逐格相同）；於主 notebook 中依同一順序逐格執行亦可：
 
 > M0-1 → M0-2 → M0-3 → **R0** → M8 → M10-1 → M10-2 → M11 → M12-1 → M12-2 → M4 → M13-1 → M13-2 → R2
 
