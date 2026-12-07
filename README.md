@@ -5,7 +5,7 @@
 **三行摘要**
 1. **安裝**：於 Colab 開啟 notebook（[從 GitHub 開啟](https://colab.research.google.com/github/daniel-ndmu/radiomics-hippocampus-tle/blob/main/notebooks/hippocampal_radiomics_TLE_colab_v2.ipynb)），執行 M0-1 即自動 clone 本 repo 並安裝 `requirements-colab.txt`。
 2. **執行**：依序執行 M0-1 → M0-2 → M0-3 → **R0** → M8 → M10-1 → M10-2 → M11 → M12-1 → M12-2 → M4 → M13-1 → M13-2 → R2；**不需修改任何儲存格、不需下載影像、不需 Google Drive**，約 30–60 分鐘。
-3. **結果**：M11 印出主要比較 ΔAUC(C − A) = 0.005（95% CI −0.005–0.022），DeLong P = 0.3695；R2 印出「✓ 全部與報告版本一致」。
+3. **結果**：M11 印出主要比較 ΔAUC(C − A) = 0.005（95% CI −0.005–0.022），DeLong P = 0.3695；R2 印出「✓ 全部與報告版本一致」，或「✓ 主要結果與報告版本一致」（僅巢狀 CV 有微小差異，見第六節）。
 
 研究問題：術前 MRI 雙側海馬迴之影像組學不對稱特徵，於「海馬迴體積不對稱＋年齡組＋性別」基準模型（模型 A）之外，能否提升藥物難治型內側顳葉癲癇（mTLE）左右側化之鑑別力（模型 C）。
 主要假說：於事先切出、僅開啟一次之保留測試集上，AUC(C) − AUC(A) ≥ 0.05，且模型 C 之巢狀 CV AUC − 測試 AUC < 0.05。
@@ -16,7 +16,7 @@
 
 - 執行平台：Google Colab（Python 3.13，免費版 2 核心即可）。
 - 套件：M0-1 依 `requirements-colab.txt` 安裝 PyRadiomics（GitHub commit 8ed5793）、neuroCombat 0.2.12、SimpleITK 2.5.8、nibabel、**scikit-learn 1.6.1**；其餘使用 Colab 內建套件。完整環境列於 `requirements.txt`。
-- 實際版本於 M0-3 寫入 `versions.json`；與報告版本（`results/versions.json`）不同之套件由 R2 列出。
+- 實際版本於 M0-3 寫入 `versions.json`；與報告版本（`results/versions.json`）不同之套件由 R2 列出。M0-3 若顯示 PyYAML 等版本與 `requirements.txt` 不同（Colab 內建套件更新），僅影響設定檔讀取，不影響數值。
 - 路徑：重現時全部輸出存於 `/content/ideas_radiomics_repro/`（R0 設定）；完整重跑時存於 Drive 之 `ideas_radiomics/`（M0-3 設定）。路徑僅於此二格設定。
 
 ## 二、版本
@@ -60,16 +60,16 @@
 |---|---|---|---|
 | 世代與切分 | 244 → 品管 240；訓練 168（左 93／右 75）、測試 72（左 40／右 32） | R0、M8 | `flow.csv`、`test_ids.csv` |
 | ICC 篩選 | ICC ≥ 0.75：73／125（ICC 樣本 165）；與體積重複移除 11；冗餘後 20 | M10-2 | `stability_summary.json`、`icc_train_final.csv` |
-| 訓練集 CV AUC | A 0.968、B 0.960、C 0.964（巢狀）、C-RF 0.964 | M10-2 | `test_results.csv`、`nested_cv_C.csv` |
+| 訓練集 CV AUC | A 0.968、B 0.960、C 0.964（巢狀；重跑可能 ±0.001）、C-RF 0.964 | M10-2 | `test_results.csv`、`nested_cv_C.csv` |
 | **主要比較** | **測試 AUC A 0.985、C 0.991；ΔAUC 0.005（−0.005–0.022），DeLong P = 0.3695；B6 判定「本樣本無法證明增量」** | M11 | `main_comparison.json`、`test_results.csv` |
-| 假說第二條 | 巢狀 CV − 測試 = −0.027（< 0.05，通過） | M11 | `test_results.csv` |
+| 假說第二條 | 巢狀 CV − 測試 = −0.027（重跑可能 ±0.002；< 0.05，通過） | M11 | `test_results.csv` |
 | 探索性子群（B17） | 體積不明確 n = 34：A 0.932、C 0.957、ΔAUC 0.025（−0.022–0.096） | M11 | `test_subgroups_B17.csv` |
 | 基本資料表與報告用圖 | 測試集 HS 90.3%、訓練集 81.5% | M12-1、M12-2 | `table1_baseline.csv`、`report/fig_*.png` |
 | 事後探索：ILAE 1 | ILAE 1（n = 34）A、C 均 1.000；ILAE 2–5（n = 36）ΔAUC 0.022（0.000–0.065） | M13-1 | `m13_ilae1_sensitivity.csv` |
-| 事後探索：杏仁核 | 海馬迴 C − A −0.005 ± 0.014；杏仁核 +0.001 ± 0.010 | M13-2 | `m13_specificity_summary.json` |
-| 重現比對 | 九項均「一致」 | R2 | `repro_check.csv` |
+| 事後探索：杏仁核 | 海馬迴 C − A −0.005 ± 0.014；杏仁核 +0.001 ± 0.010（兩者均近 0；重跑可能 ±0.002） | M13-2 | `m13_specificity_summary.json` |
+| 重現比對 | 九項「一致」；巢狀 CV 相關項目可能標「一致＊／差異＊」 | R2 | `repro_check.csv` |
 
-2026/12/07 已於 Colab（scikit-learn 1.6.1）實測重現，R2 九項均一致。輸出檔之完整說明見第五節。
+2026/12/07 於 Colab（scikit-learn 1.6.1）實測兩次：R1 路線九項全部一致；R0 路線（全新執行階段、未掛載 Drive）巢狀 CV 有 1／25 摺內層擇選不同（模型 C 之 CV AUC 0.965、CV − 測試 −0.025），其餘各項均一致。輸出檔之完整說明見第五節。
 
 ---
 
@@ -114,7 +114,7 @@
 
 ## 六、已知偏離與限制（程式面）
 
-- M10 之 LASSO（liblinear）未固定 `random_state`（開啟測試集前之程式，依規定不修改）。Colab 鎖定 scikit-learn 1.6.1 重跑時完全一致；於其他版本與多核心環境曾見巢狀 CV 有 2／25 摺擇選不同，主要比較、切分、ICC 與測試集結果不受影響。
+- M10 之 LASSO（liblinear）未固定 `random_state`（開啟測試集前之程式，依規定不修改）。巢狀 CV 內層於 AUC 對 C 近乎平坦時，擇選可能隨執行而有 1–2 摺不同：同一 Colab 環境重跑兩次，一次完全一致、一次 1／25 摺不同。受影響者僅模型 C 之巢狀 CV AUC（±0.001）、CV − 測試差距（±0.002）、選擇頻率及 M13-2 之配對差；主要比較、切分、ICC、測試集指標與定版選入特徵均不受影響。R2 以「一致＊／差異＊」標示此類差異。
 - 模型 C 之 LASSO 保底規則：12／25 摺最佳 C 為搜尋下界、係數全為 0 時，程式保留 ICC 最高之 1 個特徵；選擇頻率 0.92 主要反映此規則（補充說明「測試集開啟後之發現」）。
 - M12、M13、R0–R2 為測試集開啟後新增；M13 標示為事後探索分析，不作為主要結論。跨協定分析未執行。
 
