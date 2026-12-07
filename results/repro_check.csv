@@ -1,0 +1,10 @@
+﻿檔案,結果,說明
+切分（test_ids.csv）,一致,72 人相同
+主要比較（main_comparison.json）,一致,ΔAUC 0.005（-0.005–0.022）；DeLong P 0.3695
+test_results.csv,一致,數值最大差 0.0000
+test_subgroups_B17.csv,一致,數值最大差 0.0000
+selected_features_C.csv,一致,數值最大差 0.0000
+icc_train_final.csv,一致,數值最大差 0.0000
+nested_cv_C.csv,一致,數值最大差 0.0000
+selection_frequency_C.csv,一致,數值最大差 0.0000
+stability_summary.json,一致,比對 14 項

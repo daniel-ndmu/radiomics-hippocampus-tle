@@ -1,0 +1,13 @@
+{
+ "n_train": 168,
+ "n_icc_subjects": 165,
+ "delta_hip_minus_A_mean": -0.0048,
+ "delta_hip_minus_A_sd": 0.0145,
+ "delta_amy_minus_A_mean": 0.0007,
+ "delta_amy_minus_A_sd": 0.0104,
+ "hip_minus_amy_mean": -0.0055,
+ "hip_minus_amy_sd": 0.0141,
+ "folds_hip_greater": 11,
+ "n_folds": 25,
+ "note": "post-hoc exploratory (after test set opened); training set only; test set not used"
+}

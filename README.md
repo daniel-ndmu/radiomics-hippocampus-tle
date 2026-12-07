@@ -35,14 +35,14 @@ results/     特徵矩陣、模型結果、圖表（報告版本；MANIFEST.csv 
 
 | 路線 | 執行順序 | 需時（參考） | 說明 |
 |---|---|---|---|
-| 一、重現捷徑（建議） | M0 → M1 → R1 → M8 → M10 → M11 → M12 →（M4 → M13，事後探索分析）→ R2 | 約 15–30 分鐘 | 不下載影像。R1 自 `results/` 還原逐一受試者之輸出（四版本特徵矩陣、`meta.csv`、`qc_decisions.csv`、`perturbation_stats.csv`），逐檔以 MD5 核對；自 M8 切分起重新計算全部跨受試者統計量與模型。R2 逐檔比對重算結果與報告版本，輸出 `repro_check.csv`。 |
+| 一、重現捷徑（建議） | M0 → M1 → R1 → M8 → M10 → M11 → M12 →（M4 → M13，事後探索分析）→ R2 | 約 30–60 分鐘（M13-2 讀取 repo 之杏仁核特徵檔時；自影像萃取另需約 2 小時） | 不下載影像。R1 自 `results/` 還原逐一受試者之輸出（四版本特徵矩陣、`meta.csv`、`qc_decisions.csv`、`perturbation_stats.csv`），逐檔以 MD5 核對；自 M8 切分起重新計算全部跨受試者統計量與模型。R2 逐檔比對重算結果與報告版本，輸出 `repro_check.csv`。 |
 | 二、完整重跑 | M0 → M12（參照 notebook 末尾之執行順序與檢查清單） | 約 6–8 小時 | 下載 244 人之 T1、FLAIR 與 FreeSurfer 輸出（流量約 50 GB，Drive 約 5 GB），M5 萃取約 3.2 小時。品管判讀為人工步驟：將 `results/qc_decisions.csv` 置於 Drive 之 `ideas_radiomics/`，略過人工判讀與 M7。 |
 
 兩條路線之共同前提：
 1. M0-2 設 `DEMO_MODE = False`。
 2. figshare tables_metadata 之 `Metadata_Release_Anon.csv` 置於 Drive 之 `ideas_radiomics/metadata/`（臨床資料表不納入 repo）。
 3. 路線一之輸出存於 Drive 之 `ideas_radiomics_repro/`，不覆寫路線二或原始執行之結果。
-4. `requirements-colab.txt` 鎖定 scikit-learn 1.6.1（產生報告數字之版本）：不同版本之巢狀 CV 內層擇選與隨機森林結果可能略有差異（2026/12/04 以 1.9.1 實測：主要比較、ICC、選入特徵完全一致，巢狀 CV 有 2／25 摺擇選不同、C-RF 指標略異）。其餘 Colab 內建套件不強制改版，版本差異由 R2 列出。另，M10 之 LASSO（liblinear）未固定 `random_state`（開啟測試集前之程式，依規定不修改），巢狀 CV 內層之擇選於 AUC 對 C 近乎平坦時可能隨執行而有少數摺不同（2026/12/04 同一環境重跑兩次，各有 2／25 摺不同）；主要比較、切分、ICC 與定版模型之測試集結果不受影響。
+4. `requirements-colab.txt` 鎖定 scikit-learn 1.6.1（產生報告數字之版本）：不同版本之巢狀 CV 內層擇選與隨機森林結果可能略有差異（2026/12/04 以 1.9.1 實測：主要比較、ICC、選入特徵完全一致，巢狀 CV 有 2／25 摺擇選不同、C-RF 指標略異）。其餘 Colab 內建套件不強制改版，版本差異由 R2 列出。2026/12/07 於 Colab（scikit-learn 1.6.1）以重現捷徑實測：R2 九項均與報告版本一致（含巢狀 CV 25 摺）。另，M10 之 LASSO（liblinear）未固定 `random_state`（開啟測試集前之程式，依規定不修改）；於沙盒（scikit-learn 1.9.1、多核心）重跑兩次時，巢狀 CV 各有 2／25 摺擇選不同，可能來自套件版本或平行運算之隨機性。主要比較、切分、ICC 與定版模型之測試集結果均不受影響。
 
 ## 防洩漏設計（對應課程「洩漏自我稽核五問」）
 
@@ -84,7 +84,11 @@ results/     特徵矩陣、模型結果、圖表（報告版本；MANIFEST.csv 
 | `meta.csv` | 逐一受試者之臨床與掃描資訊（批次、年齡級距、性別、`vol_ai`、HS、ILAE） |
 | `test_subgroups_B17.csv`、`main_comparison.json` | 探索性子群（B17）；主要比較之 ΔAUC、95% CI、DeLong P |
 | `table1_baseline.csv`、`report/fig_*.png` | 報告用基本資料表與圖（M12） |
-| `MANIFEST.csv` | 開啟測試集時產生之 22 個結果檔之大小與 MD5（R1 據以核對） |
+| `m13_ilae1_sensitivity.csv`、`test_predictions.csv` | 事後探索：術後 ILAE 1 敏感度分析；定版模型之測試集預測機率（M13-1） |
+| `features_AMY_v0.csv`、`features_AMY_hbt.csv` | 事後探索：訓練集 168 人之杏仁核不對稱特徵（aseg／HBT；M13-2 直接讀取，不需影像） |
+| `m13_amygdala_nested_cv.csv`、`m13_specificity_summary.json` | 事後探索：杏仁核特異性對照（訓練集巢狀 CV，逐摺與海馬迴配對） |
+| `repro_check.csv` | 2026/12/07 Colab 重現捷徑之 R2 比對結果（九項均一致） |
+| `MANIFEST.csv` | 上列各檔之大小與 MD5（R1 據以核對前 22 個檔案）；M12、M13 之輸出亦列入 |
 
 ## 可重現性
 
