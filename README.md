@@ -94,6 +94,7 @@
 - FreeSurfer 下載連結格式：`https://ndownloader.figshare.com/files/<file_id>?private_link=b13b8bb41390d3f7a088`（須用 `ndownloader.figshare.com` 網域）。
 - 臨床資料表原始檔有一列完全重複（ID 209），程式去除後為 442 人；原始檔不修改。
 - 品管：M3 產生 `qc/qc_page_*.png`（不顯示側別與病理）；判讀填入 `qc/qc_decisions_A.csv`（收／退），由 M7 檢核後寫入 `qc_decisions.csv`。
+- 品管第二次盲審（Q2；RQS #2）：M3 以 seed 2026 隨機抽出 24 人；Q2-1 以隨機順序與代碼重繪縮圖，同一判讀者隔週再判，Q2-2 計算判讀者內一致比例、Cohen's κ 與 PABAK。不修改正式品管判定。
 
 ### 輸出檔（`results/`）
 
