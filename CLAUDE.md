@@ -66,3 +66,5 @@
 - 2026-12-04 新增 M12（報告用描述統計，測試集開啟後新增，M0–M11 不變）：基本資料表 `table1_baseline.csv`。發現：測試集 HS 比例 90.3% 高於訓練集 81.5%，可解釋測試 AUC 高於巢狀 CV（B7 −0.027）。
 - 2026-12-02 文字修訂：notebook、README、docs/計畫書補充說明之中文改為書面語體（依使用者課程寫作規則：之／為／係／均／僅、不用口語、日期 2026/11/25、稱「學期專題」）。判斷用字串（「錯誤：」「已完成，略過」「無 HBT」「收」「退」「存疑」）與 M5 結果表欄名不改。程式結構逐格 AST 比對相同、示範結果檔相同。之後新增文字沿用此語體。
 - 2026-11-27 M0 改為三格（依 W03 原則）：M0-1 clone repo 並安裝 `requirements-colab.txt`（`REPO_REF` 期末改定版 tag）；M0-2 從 `config/analysis.yaml` 讀入全部事先寫定參數並與寫定值核對；M0-3 掛載 Drive（自動重試）、寫入測試、`versions.json`（含 repo commit）。PyRadiomics 參數改讀 `config/params.yaml`。
+- 2026-12-08 reproduce_W18 Colab 實測（全新執行階段、commit f797e9a、約 15 分鐘）：R2 印出「✓ 主要結果與報告版本一致」；nested_cv_C 第 12 摺、selection_frequency_C 4／17 列標「差異＊」，C CV AUC 仍 0.964，M13 與報告相同。README 第四節增列此紀錄。
+- 2026-12-08 Q2 完成（第一次判讀 12/02，相隔 6 日）：n24 一致 95.8%（23／24）、κ 0.65、PABAK 0.92；唯一不一致 sub-70（收→退，無 HBT 者；本人說明理由為缺 HBT 及 aseg 輪廓疑慮兩者皆有），正式判定維持收（B15）。已更新 README 第五節與 RQS #2、簡報 p5、提報資料 V2；qc2_result.csv、qc2_summary.json 已放入 results/ 並列入 MANIFEST（37 檔）。

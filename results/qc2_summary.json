@@ -1,0 +1,9 @@
+{
+ "n": 24,
+ "agreement": 0.9583,
+ "kappa": 0.6471,
+ "pabak": 0.9167,
+ "first_reject": 1,
+ "second_reject": 2,
+ "note": "intra-rater, same reader about one week apart; blinded codes and random order; official QC unchanged"
+}

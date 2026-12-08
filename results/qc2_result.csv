@@ -1,0 +1,25 @@
+﻿code,pid,second,note,first,agree
+Q01,sub-70,退,Hippocampus無 HBT,收,False
+Q02,sub-144,收,Hippocampus 目視有包含HBT各部,收,True
+Q03,sub-432,收,Hippocampus 目視無明顯異常,收,True
+Q04,sub-41,收,Hippocampus 目視有包含HBT各部,收,True
+Q05,sub-358,退,Hippocampus 無HBT對照資訊、部分位置遺漏、包進腦脊液或白質,退,True
+Q06,sub-36,收,Hippocampus 目視有包含HBT各部,收,True
+Q07,sub-454,收,ASEG目視位置無異常、Dice < 0.7，審查原因： HBT 偏小,收,True
+Q08,sub-402,收,Hippocampus 目視有包含HBT各部,收,True
+Q09,sub-446,收,Hippocampus 目視無明顯異常,收,True
+Q10,sub-161,收,Hippocampus 目視有包含HBT各部,收,True
+Q11,sub-349,收,Hippocampus 目視有包含HBT各部,收,True
+Q12,sub-337,收,Hippocampus 目視有包含HBT各部,收,True
+Q13,sub-11,收,Hippocampus 目視有包含HBT各部,收,True
+Q14,sub-215,收,Hippocampus 目視有包含HBT各部,收,True
+Q15,sub-382,收,Hippocampus 目視無明顯異常,收,True
+Q16,sub-74,收,Hippocampus 目視有包含HBT各部,收,True
+Q17,sub-377,收,Hippocampus 目視有包含HBT各部,收,True
+Q18,sub-163,收,Hippocampus 目視有包含HBT各部,收,True
+Q19,sub-165,收,Hippocampus 目視有包含HBT各部,收,True
+Q20,sub-320,收,Hippocampus 目視無明顯異常,收,True
+Q21,sub-296,收,Hippocampus 目視有包含HBT各部,收,True
+Q22,sub-301,收,Hippocampus 目視有包含HBT各部,收,True
+Q23,sub-415,收,Hippocampus無 HBT，僅參照 aseg屬正確位置,收,True
+Q24,sub-368,收,ASEG目視位置無異常、Dice < 0.7，審查原因： HBT 偏小,收,True
